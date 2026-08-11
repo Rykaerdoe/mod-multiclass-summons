@@ -647,6 +647,12 @@ class SpellSummonPetOverrideScript : public SpellScript
 
     void HandleSummon(SpellEffIndex effIndex)
     {
+        // With EFFECT_ALL/SPELL_EFFECT_ANY registration this fires for every effect
+        // on the spell, so filter down to the ones we actually care about here.
+        SpellEffectInfo const& effect = GetSpellInfo()->Effects[effIndex];
+        if (effect.Effect != SPELL_EFFECT_SUMMON_PET && effect.Effect != SPELL_EFFECT_SUMMON)
+            return;
+
         Player* owner = GetCaster()->ToPlayer();
         if (!owner)
             return;
@@ -657,7 +663,7 @@ class SpellSummonPetOverrideScript : public SpellScript
         if (IsPlayerBot(owner))
             return;
 
-        uint32 const entry = GetSpellInfo()->Effects[effIndex].MiscValue;
+        uint32 const entry = effect.MiscValue;
         if (!entry)
             return;
 
@@ -674,13 +680,11 @@ class SpellSummonPetOverrideScript : public SpellScript
 
     void Register() override
     {
-        OnEffectHit += SpellEffectFn(SpellSummonPetOverrideScript::HandleSummon, EFFECT_0, SPELL_EFFECT_SUMMON_PET);
-        OnEffectHit += SpellEffectFn(SpellSummonPetOverrideScript::HandleSummon, EFFECT_1, SPELL_EFFECT_SUMMON_PET);
-        OnEffectHit += SpellEffectFn(SpellSummonPetOverrideScript::HandleSummon, EFFECT_2, SPELL_EFFECT_SUMMON_PET);
-
-        OnEffectHit += SpellEffectFn(SpellSummonPetOverrideScript::HandleSummon, EFFECT_0, SPELL_EFFECT_SUMMON);
-        OnEffectHit += SpellEffectFn(SpellSummonPetOverrideScript::HandleSummon, EFFECT_1, SPELL_EFFECT_SUMMON);
-        OnEffectHit += SpellEffectFn(SpellSummonPetOverrideScript::HandleSummon, EFFECT_2, SPELL_EFFECT_SUMMON);
+        // Wildcard registration: matches whatever effect layout each attached spell
+        // actually has, instead of pre-declaring every index/effect-type combo (which
+        // triggers "did not match dbc effect data" warnings for the combos that don't
+        // apply to a given spell). HandleSummon() filters to SUMMON_PET/SUMMON itself.
+        OnEffectHit += SpellEffectFn(SpellSummonPetOverrideScript::HandleSummon, EFFECT_ALL, SPELL_EFFECT_ANY);
     }
 };
 
