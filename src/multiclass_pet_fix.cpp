@@ -657,7 +657,7 @@ class SpellSummonPetOverrideScript : public SpellScript
         if (!owner)
             return;
 
-        LOG_ERROR("module.multiclass_pet_fix", "SUMMONS MODULE - HandleSummon called for spell {} (caster {})", GetSpellInfo()->Id, owner->GetName());
+        LOG_DEBUG("module.multiclass_pet_fix", "HandleSummon: spell {} (caster {})", GetSpellInfo()->Id, owner->GetName());
 
         // Leave playerbots on stock single-pet behaviour (their AI relies on GetPet()).
         if (IsPlayerBot(owner))
@@ -722,7 +722,7 @@ public:
 
 void AddMulticlassPetFixScripts()
 {
-    LOG_ERROR("module.multiclass_pet_fix", "SUMMONS MODULE - AddMulticlassPetFixScripts called!");
+    LOG_INFO("module.multiclass_pet_fix", "Multiclass Pet Fix: scripts registered.");
     new MulticlassPetFixPlayerScript();
     new SpellSummonPetOverrideLoader();
     new MulticlassSummonWorldScript();
